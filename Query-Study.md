@@ -1,6 +1,6 @@
 #### insert에서 if 활용
 
-기존
+##### 기존
 
 ```
 IF (SELECT nValue FROM tfamily_achievement WHERE nFamily_idx = i_nFamily_idx AND nAchieve_class = i_nAchieve_class) > i_nValue THEN
@@ -11,10 +11,7 @@ INSERT tfamily_achievement (nFamily_idx, nAchieve_class, nValue)
 VALUES (i_nFamily_idx, i_nAchieve_class, i_nValue)
 ON DUPLICATE KEY UPDATE nValue = i_nValue;
 ```
-
-----
-
-변경
+##### 변경
 ```
 INSERT tfamily_achievement (nFamily_idx, nAchieve_class, nValue)
 VALUES (i_nFamily_idx, i_nAchieve_class, i_nValue)
