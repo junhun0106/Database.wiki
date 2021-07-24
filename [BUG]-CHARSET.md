@@ -14,13 +14,13 @@
 
 * 데이터베이스에서 utf8mb4_general_ci를 사용한다고 가정 했을 때, 테이블과 sp들을 확인해보니 서로 다른 charset인 경우가 생김
 * 컬럼에 charset이 변경 된 경우는 collation을 건들지 않으면 table을 따라가게 되어 있는데, charset을 지정한 경우는 테이블이 변경되더라도 따라서 변경되지 않음
- * 'sChar_name` VARCHAR(128) NOT NULL COMMENT '캐릭터 이름(계정 내 중복금지)' **COLLATE 'utf8_general_ci'**
-  * 컬럼은 show full columns from 'table명'을 통해서 확인 할 수 있음
-  * ALTER TABLE tfamily MODIFY COLUMN  `sFamily_name` VARCHAR(128) NOT NULL COMMENT '팀 명'와 같은 예시를 통해서 collation을 삭제 하면 됨  
+> * 'sChar_name` VARCHAR(128) NOT NULL COMMENT '캐릭터 이름(계정 내 중복금지)' **COLLATE 'utf8_general_ci'**
+>> * 컬럼은 show full columns from 'table명'을 통해서 확인 할 수 있음
+>> * ALTER TABLE tfamily MODIFY COLUMN  `sFamily_name` VARCHAR(128) NOT NULL COMMENT '팀 명'와 같은 예시를 통해서 collation을 삭제 하면 됨  
 
 * sp는 생성 당시에 database에 charset을 따라가고, database가 charset이 변경 되더라도 따라가지 않음
- * sp는 show procedure status like 'sp명%'로 여러 sp 동시에 확인 가능
- * sp는 다시 재성성하면 데이터베이스에 charset을 따라감
+> * sp는 show procedure status like 'sp명%'로 여러 sp 동시에 확인 가능
+> * sp는 다시 재성성하면 데이터베이스에 charset을 따라감
 
 ```
 TODO 스테이지 서버에서는 발견한 버그지만 개발 환경에서는 버그를 발견하지 못함
