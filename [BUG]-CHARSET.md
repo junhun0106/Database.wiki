@@ -27,3 +27,10 @@ TODO 스테이지 서버에서는 발견한 버그지만 개발 환경에서는 
  1. 특정 환경(개발 환경)에서는 table과 sp에 charset이 다른데 정상 동작
  2. db 툴에서 직접 호출하면 정상 동작(call sp, insert)
 ```
+
+---
+
+* 테이블들의 charset을 한번에 볼 수 있는 query 
+```
+select TABLE_SCHEMA,TABLE_NAME, CHARACTER_SET_NAME , COLLATION_NAME, COLUMN_TYPE from information_schema.columns where TABLE_SCHEMA in ('TableName') and COLLATION_NAME is not null;
+```
