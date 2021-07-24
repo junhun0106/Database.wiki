@@ -17,5 +17,3 @@ B 테이블("tableIdx", "tableSubId4", "완료 여부")
 DB에 inster 할 때는 concat을 이용한다
 A 테이블("accountIdx", "tableIdx", "tableSubId1,tableSubId2, tableSubId3")
 ```
-
-* 
