@@ -1,23 +1,12 @@
+#### select in case when
 
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-sp_companion_consume
+* 기존
 ```
 SET c_nAccount_idx1 = (SELECT nAccount_idx FROM tcompanion WHERE nCompanion_idx = i_nCompanion_idx);
 SET c_nAccount_idx2 = (SELECT nAccount_idx FROM tcompanion WHERE nCompanion_idx = i_nVictim_companion_idx);
 ```
---- 변경
+
+* 변경
 ```
 select
   ifnull(sum(case when nCompanion_idx = i_nCompainon_idx then nAccount_idx else 0 end), 0) as idx1,
@@ -26,44 +15,10 @@ into c_nAccount_idx1, c_nAccount_idx2
 from tcompanion
 where nCompanion_idx in (i_nCompainon_idx, i_nVictim_companion_idx);
 ```
+---
 
-?
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-sp_friend_request_set
+* 기존
+
 ```
 -- 유저 확인
 IF NOT EXISTS ( SELECT nAccount_idx FROM tfamily WHERE nAccount_idx = i_nAccount_idx ) THEN 
@@ -78,7 +33,7 @@ IF NOT EXISTS ( SELECT nAccount_idx FROM tfamily WHERE nAccount_idx = i_nTarget_
 END IF;  
 ```
  
--- 변경
+* 변경
  
 ```
 select
@@ -99,23 +54,11 @@ if c_nAccount_idx2 = 0 then
 end if
 ```
 
+---
 
+#### update case when
 
-
-* Update에서도 활용 가능
-
-* sp_family_asset_set 발췌
-
-?
-1
-2
-3
-4
-5
-6
-7
-8
-9
+```
 UPDATE tfamily_asset
         SET nHonor_point = o_nHonor_point,
             dDonation_date = case when i_nIs_donation = 1 then now()
@@ -125,18 +68,12 @@ UPDATE tfamily_asset
                                     when i_nIs_donation = 1 and date_format(c_dDonation_date, '%Y-%m-%d') = @today then nDonation_amount - i_nHonor_point_add
                                      end 
        WHERE nAccount_idx = i_nAccount_idx; 
+```
 
+#### ON DUPLICATE KEY UPDATE case when
 
-ON DUPLICATE KEY UPDATE에 적용 시켜봤습니다.
-
-
-
-`sp_family_daily_quest_set_1`
-
-
-
+```
 INSERT tfamily_daily_quest_1 (nAccount_idx, nDailyQuest_class, sReward, nCount, dCurrent_day)
-
 VALUES (i_nAccount_idx, i_nDailyQuest_class, '{_}', i_nCount, CURDATE())
-
 ON DUPLICATE KEY UPDATE nCount = CASE WHEN i_isSubstitution = 1 THEN i_nCount ELSE nCount + i_nCount END;
+```
