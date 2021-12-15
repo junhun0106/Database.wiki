@@ -1,3 +1,4 @@
+```
 SELECT  creation_time 
         ,last_execution_time
         ,total_physical_reads
@@ -15,5 +16,6 @@ SELECT  creation_time
 FROM sys.dm_exec_query_stats AS qs
 CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
 ORDER BY total_elapsed_time / execution_count DESC;
+```
 
 https://stackoverflow.com/questions/820219/how-to-find-slowest-queries
