@@ -19,6 +19,7 @@ Microsoft.Data.SqlClient.SqlException (0x80131904): A transport-level error has 
 
 #### explanation
 
+* As can be seen in exception log, ExecuteNonQueryAsync is called with th following callstack.
 * exception 로그에서도 보이는 것 처럼 ExecuteNonQueryAsync은 아래와 같은 callstack으로 호출 됩니다.
   * ExecuteNonQueryAsync -> InternalExecuteNonQueryAsync -> Task<int>.Factory.FromAsync(...) -> 
   * BeginExecuteNonQueryAsync -> BeginExecuteNonQueryInternal -> BeginExecuteNonQueryInternalReadStage
@@ -52,11 +53,22 @@ Microsoft.Data.SqlClient.SqlException (0x80131904): A transport-level error has 
   }
 ```
 
+* At this point, an exception is thrown in the BeginExecuteNonQueryInternalReadStage function. 
+* Because localCompletion is not resolved, the exception is thrown as a TaskScheduler.UnobservedTaskException.
+
 * 이때 BeginExecuteNonQueryInternalReadStage 함수에서 throw가 발생 했을 때 localCompletion이 Resolve되지 않았기 때문에
 * TaskScheduler.UnobservedTaskException으로 exception이 빠지게 됩니다.
-* 굉장히 특별한 상황에서만 발생하는 에러이지만 확실한 버그이기 때문에 수정을 요청드립니다.
+
+* While this error only occurs under very specific circumstances, it is a definite bug, and I would like to request a fix
+
+* 굉장히 특별한 상황에서만 발생하는 에러이지만 확실한 버그이기 때문에 수정을 요청 드립니다.
+
+* Here is a code sippet where th exception occurs
 
 * 아래의 코드는 exception이 발생하는 케이스 입니다.
+
+* The localCompletion is set on _networkPacketTaskSource, and when a breakConnection occurs, an exception is set. Subsequently, if a throw occurs in _connHandler.OnError, the case I described above is reproduced.
+
 * _networkPacketTaskSource에 localCompletion이 셋팅되고, breakConnection이 발생 했을 경우 exception을 set하게 됩니다.
 * 이후에  _connHandler.OnError에서 throw가 발생하게 되면, 위에서 설명한 케이스가 재현이 됩니다.
 
@@ -96,5 +108,10 @@ TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, ...)
   // }
 }
 ```
+
+* Lastly, as I am not a native English speaker, I ask for your understanding if there are any shortcomings in my use of the language.
+* 마지막으로 저는 영어권 개발자가 아니기 때문에 영어 사용이 미숙한 점이 있으니 양해 부탁합니다.
+
+* Thank you.
 
 
