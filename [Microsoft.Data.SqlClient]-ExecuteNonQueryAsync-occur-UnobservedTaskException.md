@@ -34,6 +34,7 @@ TdsParserStateObject.ReadSni(...)
 
 brokenConnect error set localCompletion.SetException
 
+```c#
 TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, ...)
 {
  if (breakConnection)
@@ -61,6 +62,6 @@ TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, ...)
   //    throw exception;
   // }
 }
-
+```
 
 
