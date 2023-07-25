@@ -114,4 +114,4 @@ TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, ...)
 
 * Thank you.
 
-
+https://github.com/dotnet/SqlClient/issues/2104
