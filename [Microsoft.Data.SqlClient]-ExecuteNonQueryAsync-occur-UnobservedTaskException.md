@@ -17,19 +17,48 @@ Microsoft.Data.SqlClient.SqlException (0x80131904): A transport-level error has 
    at Microsoft.Data.SqlClient.SqlCommand.InternalExecuteNonQueryAsync(CancellationToken cancellationToken)
 ```
 
-TaskCompletionSource<object> localCompletion = new TaskCompletionSource<object>(stateObject);
+* exception 로그에서도 보이는 것 처럼 ExecuteNonQueryAsync은 아래와 같은 callstack으로 호출 됩니다.
+  * ExecuteNonQueryAsync -> InternalExecuteNonQueryAsync -> Task<int>.Factory.FromAsync(...) -> 
+  * BeginExecuteNonQueryAsync -> BeginExecuteNonQueryInternal -> BeginExecuteNonQueryInternalReadStage
+  * ReadSni -> ReadSniError -> ThrowExceptionAndWarning -> OnError
+
+```c#
+ private IAsyncResult BeginExecuteNonQueryInternal(...)
+{
+  // ...
+  TaskCompletionSource<object> localCompletion = new TaskCompletionSource<object>(stateObject);
+  // ...
+
+  try
+  {
+     // ...
+     if (execNQ != null)
+     {
+       // ...
+     }
+
+  }
+  catch(Exception ex)
+  {
+  }
+```
+
+* 이때 BeginExecuteNonQueryInternalReadStage 함수에서 throw가 발생 했을 때 localCompletion
+
+
 
 SqlCommand.BeginExecuteNonQueryInternal line 1292 called BeginExecuteNonQueryInternalReadStage(localCompletion) API
 
 BeginExecuteNonQueryInternalReadStage occur exception -> try-catch throw
 
+```c#
 TdsParserStateObject.ReadSni(...)
 {
  // ...
  _networkPacketTaskSource = completion;
  // ...
 }
-
+```
 -> ReadSniError -> ThrowExceptionAndWarning -> 
 
 brokenConnect error set localCompletion.SetException
